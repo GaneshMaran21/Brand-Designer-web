@@ -2,7 +2,6 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "framer-motion";
-import Image from "next/image";
 import {
   useCallback,
   useEffect,
@@ -10,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { MultiFormatImage } from "@/components/multi-format-image";
 import { FadeIn } from "@/components/motion/fade-in";
 import { CarouselNav } from "@/components/ui/carousel-nav";
 import { portfolioVideos } from "@/lib/media";
@@ -206,7 +206,7 @@ export function VideoReel() {
                           <VideoSlide
                             index={index}
                             src={shouldLoad ? video.src : undefined}
-                            poster={video.poster}
+                            posterCandidates={video.posterCandidates}
                             title={video.title}
                             preload={autoplayFirst && index === 0 ? "auto" : "metadata"}
                             registerVideo={registerVideo}
@@ -242,10 +242,8 @@ export function VideoReel() {
   );
 }
 
-function PosterBackdrop({ poster }: { poster?: string }) {
-  const [posterFailed, setPosterFailed] = useState(false);
-
-  if (!poster || posterFailed) {
+function PosterBackdrop({ candidates }: { candidates: string[] }) {
+  if (candidates.length === 0) {
     return (
       <div
         className="absolute inset-0 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black"
@@ -255,14 +253,11 @@ function PosterBackdrop({ poster }: { poster?: string }) {
   }
 
   return (
-    <Image
-      src={poster}
+    <MultiFormatImage
+      candidates={candidates}
       alt=""
-      fill
       sizes="(max-width: 640px) 80vw, 360px"
       className="object-contain"
-      aria-hidden
-      onError={() => setPosterFailed(true)}
     />
   );
 }
@@ -270,7 +265,7 @@ function PosterBackdrop({ poster }: { poster?: string }) {
 function VideoSlide({
   index,
   src,
-  poster,
+  posterCandidates,
   title,
   preload = "metadata",
   registerVideo,
@@ -278,7 +273,7 @@ function VideoSlide({
 }: {
   index: number;
   src?: string;
-  poster?: string;
+  posterCandidates: string[];
   title: string;
   preload?: "auto" | "metadata" | "none";
   registerVideo: (index: number, el: HTMLVideoElement | null) => void;
@@ -318,7 +313,7 @@ function VideoSlide({
 
   return (
     <div className="absolute inset-0">
-      {showPoster ? <PosterBackdrop poster={poster} /> : null}
+      {showPoster ? <PosterBackdrop candidates={posterCandidates} /> : null}
 
       {!src ? (
         <div
@@ -339,7 +334,7 @@ function VideoSlide({
           controls
           playsInline
           preload={preload}
-          poster={poster}
+          poster={posterCandidates[0]}
           aria-label={title}
           onLoadedData={() => setMediaReady(true)}
           onCanPlay={() => setMediaReady(true)}

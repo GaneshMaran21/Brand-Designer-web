@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Syne } from "next/font/google";
 import "./globals.css";
+import { AnimatedMeshBg } from "@/components/motion/animated-mesh-bg";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { siteConfig } from "@/lib/site-config";
 
@@ -65,9 +66,7 @@ export default function RootLayout({
     >
       <body className="relative min-h-full flex flex-col font-sans antialiased">
         <ThemeProvider>
-          <div className="mesh-bg" aria-hidden>
-            <span />
-          </div>
+          <AnimatedMeshBg />
           {children}
         </ThemeProvider>
       </body>

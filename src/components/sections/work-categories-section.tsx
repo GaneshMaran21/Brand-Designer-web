@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { FadeIn } from "@/components/motion/fade-in";
 import { GlassCard } from "@/components/ui/glass-card";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/lib/site-config";
 
 export function WorkCategoriesSection() {
@@ -15,19 +15,12 @@ export function WorkCategoriesSection() {
       className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6"
       aria-labelledby="categories-heading"
     >
-      <FadeIn>
-        <div className="max-w-2xl">
-          <h2
-            id="categories-heading"
-            className="font-display text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            <span className="text-gradient-neon">My works</span>
-          </h2>
-          <p className="mt-2 max-w-xl text-[var(--fg-muted)]">
-            Explore categories—each jumps to posters or motion samples below.
-          </p>
-        </div>
-      </FadeIn>
+      <SectionHeading
+        id="categories-heading"
+        eyebrow="Portfolio"
+        title={<span className="text-gradient-neon">My works</span>}
+        description="Explore categories—each jumps to posters or motion samples below."
+      />
 
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {siteConfig.workCategories.map((cat, i) => (

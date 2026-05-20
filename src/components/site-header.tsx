@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useHasMounted } from "@/hooks/use-has-mounted";
@@ -38,6 +39,16 @@ function ThemeIcon({ theme }: { theme: string | undefined }) {
 export function SiteHeader() {
   const { setTheme, resolvedTheme } = useTheme();
   const mounted = useHasMounted();
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const headerShadow = useTransform(
+    scrollY,
+    [0, 80],
+    [
+      "0 0 0 transparent",
+      "0 12px 40px color-mix(in srgb, var(--neon-a) 12%, transparent)",
+    ],
+  );
 
   const nav = [
     { href: "#work", label: "Work" },
@@ -50,27 +61,46 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--glass-border)] bg-[var(--scrim)]/75 backdrop-blur-xl">
+    <motion.header
+      className="sticky top-0 z-50 border-b border-[var(--glass-border)] bg-[var(--scrim)]/75 backdrop-blur-xl"
+      style={reduce ? undefined : { boxShadow: headerShadow }}
+      initial={reduce ? false : { y: -20, opacity: 0 }}
+      animate={reduce ? undefined : { y: 0, opacity: 1 }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link
-          href="#top"
-          className="font-display text-lg font-semibold tracking-tight text-[var(--fg)] focus-ring rounded-md"
-        >
-          {siteConfig.name}
-        </Link>
-        <nav className="-mx-1 flex max-w-[52vw] items-center gap-1 overflow-x-auto px-1 pb-0.5 sm:max-w-none md:pb-0">
-          {nav.map((item) => (
-            <Link
+        <motion.div whileHover={reduce ? undefined : { scale: 1.02 }}>
+          <Link
+            href="#top"
+            className="font-display text-lg font-semibold tracking-tight text-gradient-neon focus-ring rounded-md"
+          >
+            {siteConfig.name}
+          </Link>
+        </motion.div>
+        <nav className="nav-scroll -mx-1 flex max-w-[52vw] items-center gap-1 overflow-x-auto px-1 sm:max-w-none">
+          {nav.map((item, i) => (
+            <motion.div
               key={item.href}
-              href={item.href}
-              className="focus-ring shrink-0 rounded-full px-3 py-1.5 text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] sm:text-sm"
+              initial={reduce ? false : { opacity: 0, y: -8 }}
+              animate={reduce ? undefined : { opacity: 1, y: 0 }}
+              transition={{ delay: 0.04 * i, duration: 0.4 }}
             >
-              {item.label}
-            </Link>
+              <Link
+                href={item.href}
+                className="nav-link focus-ring shrink-0 rounded-full px-3 py-1.5 text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] sm:text-sm"
+              >
+                {item.label}
+              </Link>
+            </motion.div>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <button
+        <motion.div
+          className="flex items-center gap-2"
+          initial={reduce ? false : { opacity: 0, x: 12 }}
+          animate={reduce ? undefined : { opacity: 1, x: 0 }}
+          transition={{ delay: 0.25, duration: 0.5 }}
+        >
+          <motion.button
             type="button"
             aria-label={
               mounted && resolvedTheme === "dark"
@@ -81,21 +111,28 @@ export function SiteHeader() {
             onClick={() =>
               setTheme(resolvedTheme === "dark" ? "light" : "dark")
             }
+            whileHover={reduce ? undefined : { scale: 1.08, rotate: 12 }}
+            whileTap={reduce ? undefined : { scale: 0.92 }}
           >
             {mounted ? (
               <ThemeIcon theme={resolvedTheme} />
             ) : (
               <span className="size-5 rounded-full bg-[var(--fg-muted)]/25" />
             )}
-          </button>
-          <Link
-            href="#contact"
-            className="glass-button focus-ring hidden px-4 py-2 text-sm font-medium text-[var(--fg)] sm:inline-flex"
+          </motion.button>
+          <motion.div
+            whileHover={reduce ? undefined : { scale: 1.04 }}
+            whileTap={reduce ? undefined : { scale: 0.97 }}
           >
-            Book a call
-          </Link>
-        </div>
+            <Link
+              href="#contact"
+              className="glass-button focus-ring hidden px-4 py-2 text-sm font-medium text-[var(--fg)] sm:inline-flex"
+            >
+              Book a call
+            </Link>
+          </motion.div>
+        </motion.div>
       </div>
-    </header>
+    </motion.header>
   );
 }
