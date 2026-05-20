@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { FadeIn } from "@/components/motion/fade-in";
 import { GlassCard } from "@/components/ui/glass-card";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/lib/site-config";
 
 export function ServicesSection() {
@@ -14,19 +15,12 @@ export function ServicesSection() {
       className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6"
       aria-labelledby="services-heading"
     >
-      <FadeIn>
-        <div className="max-w-2xl">
-          <h2
-            id="services-heading"
-            className="font-display text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            <span className="text-gradient-neon">What I create</span>
-          </h2>
-          <p className="mt-3 text-lg text-[var(--fg-muted)]">
-            {siteConfig.servicesIntro}
-          </p>
-        </div>
-      </FadeIn>
+      <SectionHeading
+        id="services-heading"
+        eyebrow="Services"
+        title={<span className="text-gradient-neon">What I create</span>}
+        description={siteConfig.servicesIntro}
+      />
 
       <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {siteConfig.services.map((s, i) => (
@@ -42,12 +36,17 @@ export function ServicesSection() {
             }}
           >
             <GlassCard draggable className="flex h-full flex-col gap-3 rounded-2xl p-6">
-              <span
+              <motion.span
                 className="flex size-11 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--glass-highlight)]/50 text-2xl shadow-inner"
                 aria-hidden
+                whileHover={
+                  reduce
+                    ? undefined
+                    : { scale: 1.15, rotate: [0, -8, 8, 0], transition: { duration: 0.45 } }
+                }
               >
                 {s.icon}
-              </span>
+              </motion.span>
               <h3 className="font-display text-lg font-semibold">{s.title}</h3>
               <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
                 {s.description}

@@ -16,9 +16,12 @@ export default function Home() {
       <main className="flex-1">
         <HeroSection />
         <WorkMarquee />
+        <div className="section-divider mx-auto max-w-6xl px-4 sm:px-6" aria-hidden />
         <WorkCategoriesSection />
+        <div className="section-divider mx-auto max-w-6xl px-4 sm:px-6" aria-hidden />
         <ImageGallery />
         <VideoReel />
+        <div className="section-divider mx-auto max-w-6xl px-4 sm:px-6" aria-hidden />
         <ServicesSection />
         <AboutSection />
         <ContactSection />

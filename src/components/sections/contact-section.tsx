@@ -1,12 +1,15 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/lib/site-config";
 
 type FormState = "idle" | "loading" | "success" | "error";
 
 export function ContactSection() {
+  const reduce = useReducedMotion();
   const [state, setState] = useState<FormState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -52,10 +55,12 @@ export function ContactSection() {
       <FadeIn>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
           <div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              Let&apos;s build the next launch
-            </h2>
-            <p className="mt-4 max-w-md text-[var(--fg-muted)]">
+            <SectionHeading
+              eyebrow="Contact"
+              title="Let's build the next launch"
+              className="max-w-lg"
+            />
+            <p className="mt-2 max-w-md text-[var(--fg-muted)]">
               Share a brief, timeline, and references. Messages go to{" "}
               <span className="font-medium text-[var(--fg)]">
                 {siteConfig.publicEmail}
@@ -102,7 +107,7 @@ export function ContactSection() {
                 <input
                   required
                   name="name"
-                  className="focus-ring rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--fg-muted)]"
+                  className="input-glow focus-ring rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-[var(--fg)] outline-none placeholder:text-[var(--fg-muted)]"
                   placeholder="Jordan Lee"
                   maxLength={200}
                 />
@@ -113,7 +118,7 @@ export function ContactSection() {
                   required
                   type="email"
                   name="email"
-                  className="focus-ring rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--fg-muted)]"
+                  className="input-glow focus-ring rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-[var(--fg)] outline-none placeholder:text-[var(--fg-muted)]"
                   placeholder="you@studio.com"
                 />
               </label>
@@ -138,7 +143,7 @@ export function ContactSection() {
                 rows={5}
                 minLength={10}
                 maxLength={5000}
-                className="focus-ring resize-y rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--fg-muted)]"
+                className="input-glow focus-ring resize-y rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-[var(--fg)] outline-none placeholder:text-[var(--fg-muted)]"
                 placeholder="Share goals, references, deadlines, and links…"
               />
             </label>
@@ -155,13 +160,15 @@ export function ContactSection() {
               </p>
             ) : null}
 
-            <button
+            <motion.button
               type="submit"
               disabled={state === "loading"}
               className="glass-button focus-ring w-full py-3 text-sm font-semibold text-[var(--fg)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-8"
+              whileHover={reduce || state === "loading" ? undefined : { scale: 1.03 }}
+              whileTap={reduce || state === "loading" ? undefined : { scale: 0.97 }}
             >
               {state === "loading" ? "Sending…" : "Send message"}
-            </button>
+            </motion.button>
           </form>
         </div>
       </FadeIn>

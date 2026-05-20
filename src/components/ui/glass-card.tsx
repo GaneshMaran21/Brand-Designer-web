@@ -24,7 +24,12 @@ export function GlassCard({
       className={`glass-card group ${className}`}
       whileHover={
         interactive && !reduce
-          ? { y: -5, scale: 1.015, transition: { duration: 0.22 } }
+          ? {
+              y: -8,
+              scale: 1.02,
+              rotate: -0.4,
+              transition: { type: "spring", stiffness: 380, damping: 22 },
+            }
           : undefined
       }
       whileTap={

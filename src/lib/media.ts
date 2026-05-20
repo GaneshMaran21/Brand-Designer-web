@@ -7,14 +7,16 @@
  *
  * Upload layout on Blob:
  *   Ishwarya_portfolio/Profile_Picture.png   (or use PROFILE env only)
- *   Ishwarya_portfolio/images/01.png … 22.png
+ *   Ishwarya_portfolio/images/1.png | 1.jpg | 1.jpeg … 22 (any mix of formats)
  *   Ishwarya_portfolio/videos/1.mp4 … 11.mp4
- *   Ishwarya_portfolio/images/posters/1.png … (optional thumbnails)
- *
- * Change file extensions in the helpers below if you use .webp / .jpg instead.
+ *   Ishwarya_portfolio/images/posters/1.png | 1.jpg … (optional thumbnails)
  */
 
 const CDN = process.env.NEXT_PUBLIC_MEDIA_CDN_PREFIX?.replace(/\/$/, "") ?? "";
+
+/** Tried in order until one loads (png → jpg → jpeg). */
+export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg"] as const;
+export type ImageExtension = (typeof IMAGE_EXTENSIONS)[number];
 
 function resolveUrl(pathOrUrl: string) {
   if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
@@ -24,21 +26,32 @@ function resolveUrl(pathOrUrl: string) {
   return CDN ? `${CDN}${path}` : path;
 }
 
-function imageFile(n: number, ext = "png") {
-  return resolveUrl(`/images/${String(n).padStart(2, "0")}.${ext}`);
+function imageFile(n: number, ext: ImageExtension) {
+  return resolveUrl(`/images/${n}.${ext}`);
+}
+
+/** All candidate URLs for a numbered poster (mixed formats on Blob). */
+export function imageSrcCandidates(n: number): string[] {
+  return IMAGE_EXTENSIONS.map((ext) => imageFile(n, ext));
 }
 
 function videoFile(n: number, ext = "mp4") {
   return resolveUrl(`/videos/${n}.${ext}`);
 }
 
-function videoPosterFile(n: number, ext = "png") {
+function videoPosterFile(n: number, ext: ImageExtension) {
   return resolveUrl(`/images/posters/${n}.${ext}`);
+}
+
+export function videoPosterCandidates(n: number): string[] {
+  return IMAGE_EXTENSIONS.map((ext) => videoPosterFile(n, ext));
 }
 
 export type PortfolioImage = {
   id: string;
+  /** First candidate; use `srcCandidates` with MultiFormatImage for fallbacks. */
   src: string;
+  srcCandidates: string[];
   alt: string;
   title?: string;
   blurDataURL?: string;
@@ -48,6 +61,7 @@ export type PortfolioVideo = {
   id: string;
   src: string;
   poster?: string;
+  posterCandidates: string[];
   title: string;
 };
 
@@ -57,14 +71,16 @@ const VIDEO_COUNT = 11;
 const blurDataURL =
   "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAALCAABAAEBAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAG/AP/Z";
 
-/** Project posters — upload to Blob: `Ishwarya_portfolio/images/01.png` … `22.png` */
+/** Project posters — `images/1` … `22` as .png, .jpg, or .jpeg */
 export const portfolioImages: PortfolioImage[] = Array.from(
   { length: IMAGE_COUNT },
   (_, i) => {
     const n = i + 1;
+    const srcCandidates = imageSrcCandidates(n);
     return {
       id: `img-${n}`,
-      src: imageFile(n),
+      src: srcCandidates[0],
+      srcCandidates,
       alt: `Iswarya portfolio poster ${n}`,
       title: `Project ${n}`,
       blurDataURL,
@@ -92,11 +108,13 @@ export const portfolioVideos: PortfolioVideo[] = Array.from(
   { length: VIDEO_COUNT },
   (_, i) => {
     const n = i + 1;
+    const posterCandidates = videoPosterCandidates(n);
     return {
       id: `v-${n}`,
       title: videoTitles[i] ?? `Reel ${n}`,
       src: videoFile(n),
-      poster: videoPosterFile(n),
+      poster: posterCandidates[0],
+      posterCandidates,
     };
   },
 );
