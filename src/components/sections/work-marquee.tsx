@@ -1,13 +1,18 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
 import { MultiFormatImage } from "@/components/multi-format-image";
-import { portfolioImages } from "@/lib/media";
+import {
+  projectCoverCandidates,
+  projectRoute,
+  projects,
+} from "@/lib/projects";
 
 export function WorkMarquee() {
   const reduce = useReducedMotion();
-  const picks = portfolioImages.slice(0, 14);
-  const loop = [...picks, ...picks];
+  // Duplicate the project list for seamless looping.
+  const loop = [...projects, ...projects];
 
   return (
     <section
@@ -23,7 +28,7 @@ export function WorkMarquee() {
         transition={{ duration: 0.55 }}
       >
         <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-[var(--fg-muted)]">
-          Selected work · scrolls automatically
+          Selected projects · scrolls automatically · hover to pause
         </p>
       </motion.div>
 
@@ -35,6 +40,7 @@ export function WorkMarquee() {
         viewport={{ once: true }}
         transition={{ delay: 0.2 }}
       />
+
       <motion.div
         className="marquee-track gap-4 px-4"
         initial={reduce ? false : { opacity: 0 }}
@@ -42,27 +48,41 @@ export function WorkMarquee() {
         viewport={{ once: true }}
         transition={{ duration: 0.7 }}
       >
-        {loop.map((img, i) => (
-          <motion.div
-            key={`${img.id}-${i}`}
-            className="marquee-item glass-card relative h-36 w-28 shrink-0 overflow-hidden rounded-xl sm:h-40 sm:w-32"
-            whileHover={
-              reduce
-                ? undefined
-                : { y: -6, transition: { duration: 0.25 } }
-            }
-          >
-            <MultiFormatImage
-              candidates={img.srcCandidates}
-              alt={img.alt}
-              sizes="(max-width: 640px) 128px, 160px"
-              className="object-cover transition-transform duration-700 hover:scale-110"
-              placeholder={img.blurDataURL ? "blur" : "empty"}
-              blurDataURL={img.blurDataURL}
-              draggable={false}
-            />
-          </motion.div>
-        ))}
+        {loop.map((project, i) => {
+          const cover = projectCoverCandidates(project);
+          return (
+            <motion.div
+              key={`${project.id}-${i}`}
+              className="marquee-item glass-card relative h-36 w-28 shrink-0 overflow-hidden rounded-xl sm:h-40 sm:w-32"
+              whileHover={
+                reduce
+                  ? undefined
+                  : { y: -6, transition: { duration: 0.25 } }
+              }
+            >
+              <Link
+                href={projectRoute(project)}
+                className="absolute inset-0 z-10"
+                aria-label={`Open ${project.title} case study`}
+              />
+              <MultiFormatImage
+                candidates={cover}
+                alt={`${project.title} cover`}
+                sizes="(max-width: 640px) 128px, 160px"
+                className="object-cover transition-transform duration-700 hover:scale-110"
+                draggable={false}
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-6">
+                <p className="truncate text-[10px] font-semibold uppercase tracking-[0.18em] text-white/85">
+                  {project.category}
+                </p>
+                <p className="truncate text-[11px] font-semibold text-white">
+                  {project.title}
+                </p>
+              </div>
+            </motion.div>
+          );
+        })}
       </motion.div>
     </section>
   );

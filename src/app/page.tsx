@@ -1,7 +1,7 @@
 import { AboutSection } from "@/components/sections/about-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { HeroSection } from "@/components/sections/hero-section";
-import { ImageGallery } from "@/components/sections/image-gallery";
+import { ProjectsGrid } from "@/components/sections/projects-grid";
 import { ServicesSection } from "@/components/sections/services-section";
 import { VideoReel } from "@/components/sections/video-reel";
 import { WorkCategoriesSection } from "@/components/sections/work-categories-section";
@@ -19,7 +19,7 @@ export default function Home() {
         <div className="section-divider mx-auto max-w-6xl px-4 sm:px-6" aria-hidden />
         <WorkCategoriesSection />
         <div className="section-divider mx-auto max-w-6xl px-4 sm:px-6" aria-hidden />
-        <ImageGallery />
+        <ProjectsGrid />
         <VideoReel />
         <div className="section-divider mx-auto max-w-6xl px-4 sm:px-6" aria-hidden />
         <ServicesSection />
