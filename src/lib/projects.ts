@@ -170,6 +170,7 @@ export const projects: Project[] = [
     finalCount: 1,
     span: "lg",
   },
+  
   {
     id: "wb-earphone",
     title: "Earbuds",
